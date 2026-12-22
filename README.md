@@ -13,3 +13,13 @@ Render: push to GitHub, create a Web Service, build `npm install`, start `npm st
 Data: airplanes.live (non-commercial use, 1 request/s) and adsbdb.
 # fltrkr.
 # fltrkr.
+
+
+
+push:
+git init
+git add .
+git commit -m "whatever"
+git branch -M main
+git remote add origin https://github.com/Raphleouf74/fltrkr..git
+git push -u origin main

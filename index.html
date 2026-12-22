@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>fltrkr.</title>
+    <link rel="icon" href="data:," />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
@@ -12,118 +13,12 @@
       href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
       rel="stylesheet"
     />
-    <style>
-      :root {
-        --bg: #f3f7fa;
-        --ink: #0d2b45;
-        --line: #c5d5e2;
-        --accent: #b0176f;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0d2033;
-          --ink: #e6f0f8;
-          --line: #2c4862;
-          --accent: #ff6bb8;
-          color-scheme: dark;
-        }
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-      }
-      body {
-        font:
-          15px/1.45 Overpass,
-          sans-serif;
-        background: var(--bg);
-        color: var(--ink);
-        display: flex;
-        flex-direction: column;
-      }
-      header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 16px;
-        border-bottom: 3px solid var(--accent);
-      }
-      h1 {
-        font-size: 20px;
-        margin: 0;
-      }
-      select {
-        font: inherit;
-        padding: 4px;
-        background: var(--bg);
-        color: var(--ink);
-      }
-      main {
-        flex: 1;
-        display: flex;
-        min-height: 0;
-      }
-      #map {
-        flex: 1;
-      }
-      aside {
-        width: 340px;
-        overflow: auto;
-        padding: 16px;
-        border-left: 1px solid var(--line);
-      }
-      h2 {
-        font-size: 30px;
-        margin: 0;
-      }
-      dl {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin: 16px 0;
-      }
-      dt {
-        font-size: 12px;
-        opacity: 0.7;
-      }
-      dd {
-        margin: 0;
-        font-weight: 600;
-      }
-      .learn {
-        border-left: 4px solid var(--accent);
-        padding-left: 10px;
-      }
-      img {
-        max-width: 100%;
-      }
-      .plane {
-        font-size: 22px;
-        color: var(--accent);
-        text-shadow: 0 0 3px #fff;
-        text-align: center;
-      }
-      @media (max-width: 700px) {
-        main {
-          flex-direction: column;
-        }
-        aside {
-          width: auto;
-          height: 45%;
-          border: 0;
-          border-top: 1px solid var(--line);
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <header>
       <h1>fltrkr.</h1>
+      <a href="about.html">About</a>
       <label
         >Mode
         <select id="mode">
@@ -139,158 +34,11 @@
       </aside>
     </main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-    <script>
-      const API = "https://fltrkr.onrender.com";
-      const $ = (id) => document.getElementById(id);
-      const esc = (v) =>
-        String(v ?? "–").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-      const map = L.map("map").setView([48.85, 2.35], 8);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© OpenStreetMap · airplanes.live · adsbdb",
-      }).addTo(map);
-      const markers = new Map();
-      let selected,
-        info = {};
-      try {
-        $("mode").value = localStorage.getItem("mode") || "easy";
-      } catch {}
-
-      const num = (v, f) => (v == null ? "–" : f(v));
-      const row = ([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
-
-      function lesson(p, geek) {
-        if (p.squawk === "7700")
-          return "Squawk 7700 signals a general emergency. Controllers give this flight priority.";
-        if (p.alt_baro === "ground")
-          return "On the ground, planes steer with the nose wheel, not the wings.";
-        if (p.baro_rate > 500)
-          return geek
-            ? "Climb performance improves as fuel burns off and weight drops."
-            : "This plane is climbing, using extra engine power to gain height.";
-        if (p.baro_rate < -500)
-          return "This plane is descending. Airliners often start down well over 150 km before landing.";
-        if (p.alt_baro > 28000)
-          return geek
-            ? "Up here, pilots usually fly a Mach number instead of an airspeed."
-            : "Airliners cruise this high because thin air means less drag and less fuel burned.";
-        return "Every plane’s transponder broadcasts its position, which is how you can see it here.";
-      }
-
-      function render() {
-        const p = markers.get(selected)?.data;
-        if (!p) return;
-        const geek = $("mode").value === "geek",
-          a = info.aircraft,
-          r = info.route;
-        const rows = [
-          ["Aircraft", a ? `${a.manufacturer} ${a.type}` : p.desc || p.t],
-          ["Airline or owner", r?.airline?.name || a?.registered_owner],
-          [
-            "Altitude",
-            p.alt_baro === "ground"
-              ? "On the ground"
-              : num(p.alt_baro, (v) =>
-                  geek ? `${v} ft` : `${Math.round(v * 0.3048)} m`,
-                ),
-          ],
-          [
-            "Speed",
-            num(p.gs, (v) =>
-              geek ? `${Math.round(v)} kt GS` : `${Math.round(v * 1.852)} km/h`,
-            ),
-          ],
-        ];
-        if (geek)
-          rows.push(
-            ["Registration", p.r],
-            ["ICAO type", p.t],
-            ["Hex code", p.hex],
-            ["Squawk", p.squawk],
-            ["Track", num(p.track, (v) => Math.round(v) + "°")],
-            ["Vertical rate", num(p.baro_rate, (v) => v + " ft/min")],
-            ["IAS / TAS", `${p.ias ?? "–"} / ${p.tas ?? "–"} kt`],
-            ["Mach", p.mach],
-            ["Selected altitude", num(p.nav_altitude_mcp, (v) => v + " ft")],
-            ["QNH", num(p.nav_qnh, (v) => v + " hPa")],
-            ["Wind", num(p.wd, (v) => `${v}° / ${p.ws} kt`)],
-            ["Outside air", num(p.oat, (v) => v + " °C")],
-          );
-        const city = (x) => (x ? `${x.municipality} (${x.iata_code})` : "–");
-        $("panel").innerHTML =
-          `<h2>${esc(p.flight?.trim() || p.r || p.hex)}</h2>
-    ${r ? `<p>${esc(city(r.origin))} to ${esc(city(r.destination))}<br><small>Usual route for this callsign, may differ today.</small></p>` : ""}
-    ${a?.url_photo_thumbnail ? `<img src="${esc(a.url_photo_thumbnail)}" alt="Photo of this aircraft">` : ""}
-    <dl>${rows.map(row).join("")}</dl><p class="learn">${lesson(p, geek)}</p>`;
-      }
-
-      async function select(hex) {
-        selected = hex;
-        info = {};
-        render();
-        const cs = markers.get(hex).data.flight?.trim() || "NONE";
-        try {
-          const d = await (await fetch(`${API}/api/info/${hex}/${cs}`)).json();
-          if (selected === hex) {
-            info = d;
-            render();
-          }
-        } catch {}
-      }
-
-      async function refresh() {
-        try {
-          const { lat, lng } = map.getCenter().wrap();
-          const res = await fetch(`${API}/api/planes?lat=${lat}&lon=${lng}`);
-          if (res.status === 404)
-            throw new Error(
-              "The API isn’t available. Start the app with `npm start` and open http://localhost:3000 instead of VS Code Live Preview.",
-            );
-          if (!res.ok) throw new Error("The plane service is temporarily unavailable.");
-          const seen = new Set();
-          for (const p of (await res.json()).ac || []) {
-            if (p.lat == null || p.hex.startsWith("~")) continue;
-            seen.add(p.hex);
-            let m = markers.get(p.hex);
-            if (!m) {
-              m = L.marker([p.lat, p.lon], { title: p.flight || p.hex })
-                .addTo(map)
-                .on("click", () => select(p.hex));
-              markers.set(p.hex, m);
-            }
-            m.data = p;
-            m.setLatLng([p.lat, p.lon]).setIcon(
-              L.divIcon({
-                className: "plane",
-                iconSize: [24, 24],
-                html: `<div style="transform:rotate(${(Number(p.track) || 0) - 90}deg)">✈︎</div>`,
-              }),
-            );
-          }
-          for (const [hex, m] of markers)
-            if (!seen.has(hex) && hex !== selected) {
-              m.remove();
-              markers.delete(hex);
-            }
-          render();
-        } catch (error) {
-          if (!selected)
-            $("panel").textContent =
-              error instanceof Error
-                ? `${error.message} Retrying in 10 seconds.`
-                : "Can’t load planes right now. Retrying in 10 seconds.";
-        } finally {
-          clearTimeout(refresh.t);
-          refresh.t = setTimeout(refresh, 10000);
-        }
-      }
-      $("mode").onchange = () => {
-        try {
-          localStorage.setItem("mode", $("mode").value);
-        } catch {}
-        render();
-      };
-      map.on("moveend", refresh);
-      refresh();
-    </script>
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/lessons.js"></script>
+    <script src="js/panel.js"></script>
+    <script src="js/app.js"></script>
   </body>
 </html>

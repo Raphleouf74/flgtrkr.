@@ -1,20 +1,15 @@
 import express from 'express';
 const app = express();
 const cache = new Map();
-let queue = Promise.resolve(); // airplanes.live allows 1 request per second
+let queue = Promise.resolve(); // adsb.fi allows 1 request per second
 
+// Set ALLOWED_ORIGIN on Render to your Netlify address, e.g. https://my-site.netlify.app
+const allowed = (process.env.ALLOWED_ORIGIN || '').replace(/\/$/, '');
 app.use((req, res, next) => {
   const origin = req.get('Origin');
-  if (!origin || !/^http:\/\/127\.0\.0\.1:5\d{3}$/.test(origin)) return next();
-
+  const local = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || '');
   res.vary('Origin');
-  res.set({
-    'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Max-Age': '600',
-  });
-  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  if (origin && (local || origin === allowed)) res.set('Access-Control-Allow-Origin', origin);
   next();
 });
 
@@ -27,19 +22,23 @@ async function cached(url, ttl, throttle = false) {
     await turn;
   }
   const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-  if (!res.ok && res.status !== 404) throw new Error(res.status);
+  if (!res.ok && res.status !== 404) throw new Error(`${new URL(url).host} answered ${res.status}`);
   const data = res.status === 404 ? {} : await res.json();
   if (cache.size > 2000) cache.clear();
   cache.set(url, { at: Date.now(), data });
   return data;
 }
-const send = (res, p) => p.then(d => res.json(d)).catch(() => res.status(502).json({ error: 'Data source unavailable' }));
+const send = (res, p) => p.then(d => res.json(d)).catch(e => (console.error(e.message), res.status(502)).json({ error: 'Data source unavailable' }));
 
-app.use(express.static('public'));
 app.get('/api/planes', (req, res) => {
   const lat = Number(req.query.lat), lon = Number(req.query.lon);
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return res.status(400).json({ error: 'Bad position' });
-  send(res, cached(`https://api.airplanes.live/v2/point/${lat.toFixed(1)}/${lon.toFixed(1)}/100`, 8000, true));
+  const la = lat.toFixed(1), lo = lon.toFixed(1);
+  send(res, cached(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/100`, 8000, true)
+    .catch(e => {
+      console.error(e.message, '- trying adsb.lol');
+      return cached(`https://api.adsb.lol/v2/point/${la}/${lo}/100`, 8000, true);
+    }));
 });
 app.get('/api/info/:hex/:callsign', (req, res) => {
   const { hex, callsign } = req.params;
