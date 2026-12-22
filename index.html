@@ -140,6 +140,7 @@
     </main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
+      const API = "https://fltrkr.onrender.com";
       const $ = (id) => document.getElementById(id);
       const esc = (v) =>
         String(v ?? "–").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -228,7 +229,7 @@
         render();
         const cs = markers.get(hex).data.flight?.trim() || "NONE";
         try {
-          const d = await (await fetch(`/api/info/${hex}/${cs}`)).json();
+          const d = await (await fetch(`${API}/api/info/${hex}/${cs}`)).json();
           if (selected === hex) {
             info = d;
             render();
@@ -239,7 +240,7 @@
       async function refresh() {
         try {
           const { lat, lng } = map.getCenter().wrap();
-          const res = await fetch(`/api/planes?lat=${lat}&lon=${lng}`);
+          const res = await fetch(`${API}/api/planes?lat=${lat}&lon=${lng}`);
           if (res.status === 404)
             throw new Error(
               "The API isn’t available. Start the app with `npm start` and open http://localhost:3000 instead of VS Code Live Preview.",

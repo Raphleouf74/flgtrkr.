@@ -3,6 +3,21 @@ const app = express();
 const cache = new Map();
 let queue = Promise.resolve(); // airplanes.live allows 1 request per second
 
+app.use((req, res, next) => {
+  const origin = req.get('Origin');
+  if (!origin || !/^http:\/\/127\.0\.0\.1:5\d{3}$/.test(origin)) return next();
+
+  res.vary('Origin');
+  res.set({
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '600',
+  });
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 async function cached(url, ttl, throttle = false) {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < ttl) return hit.data;
