@@ -47,10 +47,10 @@ async function refresh() {
       if (!seen.has(hex) && hex !== selected) { m.remove(); markers.delete(hex); }
     clearTimeout(glideTimer);
     glideTimer = setTimeout(() => box.classList.remove("gliding"), 1600);
-    $("status").textContent = `${seen.size} planes nearby`;
+    $("status").textContent = `${seen.size} planes nearby.`;
     render();
   } catch {
-    $("status").textContent = "Connection lost, retrying…";
+    $("status").textContent = "connection lost, retrying…";
   } finally {
     clearTimeout(refresh.t);
     refresh.t = setTimeout(refresh, 1500);

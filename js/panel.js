@@ -1,13 +1,23 @@
-function routeCard(p, r) {
+function routeEnds(r) {
+  if (!r?.origin || !r?.destination) return "";
+  const end = (x) => `<div><b>${esc(x.iata_code)}</b><p class="mun">${esc(x.municipality)}</p></div>`;
+  return `<div class="ends">${end(r.origin)}${end(r.destination)}</div>`;
+}
+
+function routeProgress(p, r) {
   if (!r?.origin || !r?.destination) return "";
   const at = (x) => [x.latitude, x.longitude];
   const done = map.distance(at(r.origin), [p.lat, p.lon]);
   const left = map.distance([p.lat, p.lon], at(r.destination));
   const pct = Math.round((done / (done + left)) * 100) || 0;
-  const end = (x) => `<div><b>${esc(x.iata_code)}</b>${esc(x.municipality)}</div>`;
-  return `<section class="route"><div class="ends">${end(r.origin)}${end(r.destination)}</div>
+  return `<div class="route-progress">
     <div class="track"><i style="width:${pct}%"></i><span>${PLANE.replace("<svg", `<svg style="left:${pct}%"`)}</span></div>
-    <small>Usual route for this callsign, may differ today. Progress is approximate.</small></section>`;
+    <small>Usual route for this callsign, may differ today. Progress is approximate.</small></div>`;
+}
+
+function routeCard(p, r) {
+  if (!r?.origin || !r?.destination) return "";
+  return `<section class="route">${routeEnds(r)}${routeProgress(p, r)}</section>`;
 }
 
 function render(fresh = false) {
@@ -16,6 +26,7 @@ function render(fresh = false) {
   panel.classList.toggle("open", !!p);
   if (!p) return;
   const geek = mode === "geek", a = info.aircraft, r = info.route;
+  const hasPhoto = !!a?.url_photo_thumbnail;
   const rows = [
     ["Aircraft", a ? `${a.manufacturer} ${a.type}` : p.desc || p.t],
     ["Airline or owner", r?.airline?.name || a?.registered_owner],
@@ -37,8 +48,8 @@ function render(fresh = false) {
   const scroll = panel.scrollTop;
   panel.innerHTML = `<div class="${fresh ? "fresh" : ""}">
     <div><button class="close" aria-label="Close flight details">✕</button><h2>${esc(p.flight?.trim() || p.r || p.hex)}</h2></div>
-    ${routeCard(p, r)}
-    ${a?.url_photo_thumbnail ? `<img src="${esc(a.url_photo_thumbnail)}" alt="Photo of this aircraft">` : ""}
-    <dl>${rows.map(row).join("")}</dl><p class="learn">${lesson(p, geek)}</p></div>`;
+    ${hasPhoto ? "" : routeCard(p, r)}
+    ${hasPhoto ? `<div class="aircraft-photo"><img src="${esc(a.url_photo_thumbnail)}" alt="Photo of this aircraft">${r?.origin && r?.destination ? `<div class="aircraft-overlay">${routeEnds(r)}${routeProgress(p, r)}</div>` : ""}</div>` : ""}
+    <dl>${rows.map(row).join("")}</dl><p class="learn">${lesson(p, geek, a, r)}</p></div>`;
   panel.scrollTop = fresh ? 0 : scroll;
 }
