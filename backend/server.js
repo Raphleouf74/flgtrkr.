@@ -34,10 +34,10 @@ app.get('/api/planes', (req, res) => {
   const lat = Number(req.query.lat), lon = Number(req.query.lon);
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return res.status(400).json({ error: 'Bad position' });
   const la = lat.toFixed(1), lo = lon.toFixed(1);
-  send(res, cached(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/850`, 8000, true)
+  send(res, cached(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/100`, 8000, true)
     .catch(e => {
       console.error(e.message, '- trying adsb.lol');
-      return cached(`https://api.adsb.lol/v2/point/${la}/${lo}/850`, 8000, true);
+      return cached(`https://api.adsb.lol/v2/point/${la}/${lo}/100`, 8000, true);
     }));
 });
 app.get('/api/info/:hex/:callsign', (req, res) => {
