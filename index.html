@@ -10,29 +10,27 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body class="map-page">
+    <div id="map"></div>
     <header>
-      <h1>fltrkr.</h1>
-      <a href="about.html">About</a>
-      <label
-        >Mode
-        <select id="mode">
-          <option value="easy">Easy</option>
-          <option value="geek">AvGeek</option>
-        </select></label
-      >
+      <div class="bar brand">
+        <h1>fltrkr.</h1>
+        <span id="status" role="status">Looking for planes…</span>
+      </div>
+      <nav class="bar">
+        <a href="about.html">About</a>
+        <div id="mode" class="toggle" role="group" aria-label="Detail level">
+          <button data-mode="easy">Easy</button
+          ><button data-mode="geek">AvGeek</button>
+        </div>
+      </nav>
     </header>
-    <main>
-      <div id="map"></div>
-      <aside id="panel" aria-live="polite">
-        <p>Tap a plane to meet it. Move the map to explore another area.</p>
-      </aside>
-    </main>
+    <aside id="panel" aria-live="polite"></aside>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script src="js/config.js"></script>
     <script src="js/utils.js"></script>
