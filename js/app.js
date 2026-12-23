@@ -1,5 +1,6 @@
 const markers = new Map();
-let selected, info = {}, mode = "easy", glideTimer;
+let selected, info = {}, mode = "easy", glideTimer, lastUpdate, request;
+const REFRESH_MS = 5000;
 try { mode = localStorage.getItem("mode") || "easy"; } catch {}
 
 function highlight() {
@@ -20,14 +21,22 @@ async function select(hex) {
 
 async function refresh() {
   clearTimeout(refresh.t);
+  request?.abort(); // only one update loop at a time
+  const current = (request = new AbortController());
   try {
     const { lat, lng } = map.getCenter().wrap();
-    const res = await fetch(`${API}/api/planes?lat=${lat}&lon=${lng}`);
+    const res = await fetch(`${API}/api/planes?lat=${lat}&lon=${lng}`, { signal: current.signal });
     if (!res.ok) throw new Error(res.status);
     const seen = new Set();
+    const planes = (await res.json()).ac || [];
+    // Glide for as long as the gap between the last two updates
+    const now = performance.now();
+    const glide = Math.min(Math.max(now - (lastUpdate ?? now), REFRESH_MS), 15000);
+    lastUpdate = now;
     const box = map.getContainer();
+    box.style.setProperty("--glide", `${glide}ms`);
     box.classList.add("gliding");
-    for (const p of (await res.json()).ac || []) {
+    for (const p of planes) {
       if (p.lat == null || p.hex.startsWith("~")) continue;
       seen.add(p.hex);
       let m = markers.get(p.hex);
@@ -46,14 +55,17 @@ async function refresh() {
     for (const [hex, m] of markers)
       if (!seen.has(hex) && hex !== selected) { m.remove(); markers.delete(hex); }
     clearTimeout(glideTimer);
-    glideTimer = setTimeout(() => box.classList.remove("gliding"), 1600);
+    glideTimer = setTimeout(() => box.classList.remove("gliding"), glide + 2000);
     $("status").textContent = `${seen.size} planes nearby.`;
     render();
   } catch {
+    if (current !== request) return;
     $("status").textContent = "connection lost, retrying…";
   } finally {
-    clearTimeout(refresh.t);
-    refresh.t = setTimeout(refresh, 1500);
+    if (current === request) {
+      clearTimeout(refresh.t);
+      refresh.t = setTimeout(refresh, REFRESH_MS);
+    }
   }
 }
 

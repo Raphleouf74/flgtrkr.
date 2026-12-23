@@ -31,14 +31,15 @@ async function cached(url, ttl, throttle = false) {
 }
 const send = (res, p) => p.then(d => res.json(d)).catch(e => (console.error(e.message), res.status(502)).json({ error: 'Data source unavailable' }));
 
+const RADIUS_NM = 189; // 350 km (these APIs use nautical miles)
 app.get('/api/planes', (req, res) => {
   const lat = Number(req.query.lat), lon = Number(req.query.lon);
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return res.status(400).json({ error: 'Bad position' });
   const la = lat.toFixed(1), lo = lon.toFixed(1);
-  send(res, cached(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/350`, 1500, true)
+  send(res, cached(`https://opendata.adsb.fi/api/v3/lat/${la}/lon/${lo}/dist/${RADIUS_NM}`, 4000, true)
     .catch(e => {
       console.error(e.message, '- trying adsb.lol');
-      return cached(`https://api.adsb.lol/v2/point/${la}/${lo}/350`, 1500, true);
+      return cached(`https://api.adsb.lol/v2/point/${la}/${lo}/${RADIUS_NM}`, 4000, true);
     }));
 });
 app.get('/api/info/:hex/:callsign', (req, res) => {
