@@ -3,13 +3,14 @@ const app = express();
 const cache = new Map();
 let queue = Promise.resolve(); // adsb.fi allows 1 request per second
 
-// Set ALLOWED_ORIGIN on Render to your Netlify address, e.g. https://my-site.netlify.app
+// Set ALLOWED_ORIGIN on Render to allow an additional origin.
 const allowed = (process.env.ALLOWED_ORIGIN || '').replace(/\/$/, '');
+const trustedOrigins = new Set(['https://flgtrkr.netlify.app', allowed]);
 app.use((req, res, next) => {
   const origin = req.get('Origin');
   const local = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || '');
   res.vary('Origin');
-  if (origin && (local || origin === allowed)) res.set('Access-Control-Allow-Origin', origin);
+  if (origin && (local || trustedOrigins.has(origin))) res.set('Access-Control-Allow-Origin', origin);
   next();
 });
 
