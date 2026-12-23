@@ -80,11 +80,12 @@ aside {
   font-size: 26px;
 }
 #status {
-  background: var(--bg);
+  background: #111c308f;
   border-radius: 0 0 16px 16px;
   padding:20px;
   font-size: 25px;
   width: 15%;
+  backdrop-filter: blur(10px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -340,9 +341,7 @@ dd {
   stroke: var(--edge);
   stroke-width: 1.4;
   filter: drop-shadow(0 3px 3px #0006);
-  transition:
-    rotate 0.8s,
-    scale 0.25s;
+  transition: all 0.5s ease-in-out;
 }
 .plane:hover svg {
   scale: 1.25;
@@ -357,7 +356,7 @@ dd {
   inset: -6px;
   border: 3px solid var(--plane);
   border-radius: 50%;
-  animation: ping 1.6s ease-out infinite;
+  animation: ping 1.3s ease-out infinite;
 }
 @keyframes ping {
   from {

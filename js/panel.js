@@ -30,7 +30,7 @@ function render(fresh = false) {
   const rows = [
     ["Aircraft", a ? `${a.manufacturer} ${a.type}` : p.desc || p.t],
     ["Airline or owner", r?.airline?.name || a?.registered_owner],
-    ["Altitude", p.alt_baro === "ground" ? "On the ground" : num(p.alt_baro, (v) => geek ? `${v} ft` : `${Math.round(v * 0.3048)} m`)],
+    ["Altitude", p.alt_baro === "ground" ? "GND" : num(p.alt_baro, (v) => geek ? `${v} ft` : `${Math.round(v * 0.3048)} m`)],
     ["Speed", num(p.gs, (v) => geek ? `${Math.round(v)} kt GS` : `${Math.round(v * 1.852)} km/h`)],
   ];
   if (geek)

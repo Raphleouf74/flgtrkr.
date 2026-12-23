@@ -47,4 +47,4 @@ app.get('/api/info/:hex/:callsign', (req, res) => {
   send(res, Promise.all([get(`aircraft/${hex}`), get(`callsign/${callsign}`)]).then(([a, c]) =>
     ({ aircraft: a.response?.aircraft, route: c.response?.flightroute })));
 });
-app.listen(process.env.PORT || 3000, () => console.log('fltrkr. running'));
+app.listen(process.env.PORT || 3000, () => console.log('flgtrkr. running'));

@@ -1,4 +1,4 @@
-SkyLearn
+flgtrkr.
 
 Run npm install, then npm start and open http://localhost:3000.
 
@@ -7,13 +7,13 @@ Use the Express server started by npm start; VS Code Live Preview (or another st
 Render: push to GitHub, create a Web Service, build npm install, start npm start.
 
 Data: airplanes.live (non-commercial use, 1 request/s) and adsbdb.
-fltrkr.
-fltrkr.
+flgtrkr.
+flgtrkr.
 
 push: 
 git init 
 git add . 
 git commit -m "whatever" 
 git branch -M main 
-git remote add origin https://github.com/Raphleouf74/fltrkr..git 
+git remote add origin https://github.com/Raphleouf74/flgtrkr..git 
 git push -u origin main
