@@ -1,0 +1,276 @@
+/* Shared collectible aircraft card system — used by the map and hangar. */
+.card {
+  --c: #a7b6c8;
+  position: relative;
+  display: block;
+  width: var(--size, 240px);
+  max-width: 100%;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  border-radius: 25px;
+  background: transparent;
+  color: #f5f8fc;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  perspective: 1100px;
+  isolation: isolate;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card.common { --c: #a7b6c8; }
+.card.rare { --c: #5bc9f5; }
+.card.epic { --c: #b89aff; }
+.card.legendary { --c: #ffc66e; }
+.card.unique { --c: #ff83b7; }
+
+.inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 650ms cubic-bezier(.2, .75, .2, 1);
+  will-change: transform;
+}
+
+.card:hover { z-index: 3; }
+.card:hover .inner { transition-duration: 180ms; }
+.card:focus-visible { outline: 2px solid #e8f4ff; outline-offset: 6px; }
+.flipped .inner {
+  transform: rotateY(180deg);
+  transition: transform 800ms cubic-bezier(.2, .85, .25, 1.15);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: hidden;
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, var(--c) 72%, #ffffff 12%);
+  border-radius: 25px;
+  background:
+    radial-gradient(ellipse at var(--x, 30%) var(--y, 4%), color-mix(in srgb, var(--c) 26%, transparent), transparent 49%),
+    linear-gradient(155deg, #1a2a3d 0%, #101a2a 50%, #0b1320 100%);
+  box-shadow: 0 20px 46px -26px color-mix(in srgb, var(--c) 64%, transparent), 0 10px 24px #02071175;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  isolation: isolate;
+}
+
+.face::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 24px 24px;
+  content: "";
+  opacity: .46;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 76%);
+}
+
+.face::after {
+  position: absolute;
+  z-index: 4;
+  top: -55%;
+  bottom: -55%;
+  left: -85%;
+  width: 62%;
+  background: linear-gradient(90deg, transparent, #ffffff20 48%, transparent);
+  content: "";
+  pointer-events: none;
+  transform: rotate(20deg);
+  transition: left 850ms cubic-bezier(.2, .7, .2, 1);
+}
+
+.card:hover .face::after { left: 135%; }
+.face > * { position: relative; z-index: 1; }
+.face em {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 13%, #07111d 87%);
+  color: color-mix(in srgb, var(--c) 68%, #ffffff);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: .1em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateZ(28px);
+}
+
+.art {
+  position: relative;
+  display: flex;
+  flex: 1 1 46%;
+  min-height: 0;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  margin: 3px 0 2px;
+  border: 1px solid #ffffff14;
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 50% 44%, color-mix(in srgb, var(--c) 21%, transparent), transparent 65%),
+    linear-gradient(145deg, #ffffff0b, #ffffff03);
+  transform: translateZ(42px);
+}
+
+.art::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, transparent 62%, #08111d33);
+  content: "";
+  pointer-events: none;
+}
+.art img { width: 100%; height: 100%; object-fit: cover; }
+.face .art svg {
+  width: 54%;
+  max-height: 72%;
+  margin: auto;
+  fill: color-mix(in srgb, var(--c) 62%, #ffffff);
+  filter: drop-shadow(0 11px 9px #0009);
+}
+
+.face b {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #f7f9fc;
+  font-family: "Space Grotesk", "DM Sans", sans-serif;
+  font-size: clamp(14px, 5.3cqw, 18px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.17;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  transform: translateZ(28px);
+}
+.face > span:not(.art) {
+  overflow: hidden;
+  color: #a9b8c9;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateZ(22px);
+}
+.face small {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff17;
+  color: #8092a7;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: translateZ(18px);
+}
+
+.back {
+  align-items: center;
+  justify-content: center;
+  border-color: color-mix(in srgb, var(--c) 72%, #ffffff 12%);
+  background:
+    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--c) 24%, transparent), transparent 50%),
+    linear-gradient(155deg, #1a2a3d, #0b1320 80%);
+  transform: rotateY(180deg);
+}
+.back::before { mask-image: radial-gradient(circle, #000, transparent 82%); }
+.back svg {
+  width: 42%;
+  margin-bottom: 20px;
+  fill: color-mix(in srgb, var(--c) 66%, #ffffff);
+  filter: drop-shadow(0 10px 12px #0008);
+  transform: translateZ(36px);
+}
+.back b {
+  display: block;
+  color: #f5f8fc;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 15px;
+  letter-spacing: .12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.back small {
+  margin: 10px 0 0;
+  border: 0;
+  text-align: center;
+}
+
+.card.legendary .face,
+.card.unique .face {
+  animation: card-aura 4s ease-in-out infinite;
+}
+.card.unique .face { border-color: color-mix(in srgb, var(--c) 74%, #ffffff 26%); }
+.card.epic .face { box-shadow: 0 20px 46px -26px #b89aff9c, 0 10px 24px #02071175; }
+
+@keyframes card-aura {
+  0%, 100% { box-shadow: 0 20px 46px -26px color-mix(in srgb, var(--c) 64%, transparent), 0 10px 24px #02071175; }
+  50% { box-shadow: 0 22px 54px -21px color-mix(in srgb, var(--c) 86%, transparent), 0 10px 24px #02071175; }
+}
+
+/* Map claim popup and collection celebration. */
+.catch { display: none; }
+.claim {
+  min-height: 39px;
+  padding: 9px 14px;
+  border: 1px solid #d5f36d88;
+  border-radius: 11px;
+  background: #d5f36d;
+  color: #111a1d;
+  font: 700 12px/1 "DM Sans", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 5px 16px #0002;
+  transition: transform 180ms ease, background 180ms ease;
+}
+.claim:hover { background: #e2ff86; transform: translateY(-1px); }
+.claim:disabled { border-color: #ffffff20; background: #d8e1e9; color: #27313c; cursor: default; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--plane); }
+.leaflet-popup-content { margin: 3px; }
+.gliding .leaflet-popup { transition: transform var(--glide, 5s) linear; }
+
+.fx {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #101c2dbd, #050b13a8 62%, transparent 100%);
+  pointer-events: none;
+}
+.fly { text-align: center; perspective: 1100px; }
+.fly strong {
+  display: block;
+  margin-top: 18px;
+  color: #f5f8fc;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(18px, 4vw, 25px);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  text-shadow: 0 2px 18px #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card *, .card::before, .card::after,
+  .legendary .face, .unique .face { animation: none !important; transition-duration: .01ms !important; }
+}

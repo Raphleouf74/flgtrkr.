@@ -50,6 +50,7 @@ function render(fresh = false) {
     <div><button class="close" aria-label="Close flight details">✕</button><h2>${esc(p.flight?.trim() || p.r || p.hex)}</h2></div>
     ${hasPhoto ? "" : routeCard(p, r)}
     ${hasPhoto ? `<div class="aircraft-photo"><img src="${esc(a.url_photo_thumbnail)}" alt="Photo of this aircraft">${r?.origin && r?.destination ? `<div class="aircraft-overlay">${routeEnds(r)}${routeProgress(p, r)}</div>` : ""}</div>` : ""}
+    <button class="catch" ${typeof owned === "function" && owned(p.hex) ? "disabled>✓ In your collection" : ">Catch this card"}</button>
     <dl>${rows.map(row).join("")}</dl><p class="learn">${lesson(p, geek, a, r)}</p></div>`;
   panel.scrollTop = fresh ? 0 : scroll;
 }

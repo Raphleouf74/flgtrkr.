@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080d16" />
+    <meta name="description" content="Your personal aircraft collection in flgtrkr." />
+    <title>Hangar · flgtrkr.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="collection.css" />
+  </head>
+  <body class="hangar-page">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="flgtrkr home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5 19.2 13l9.3 5.2-1.1 3-10-3.1v6.2l3 2.2v2.1L16 27.1l-4.4 1.5v-2.1l3-2.2v-6.2l-10 3.1-1.1-3 9.3-5.2L16 3.5Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-word">flgtrkr<span>.</span></span>
+      </a>
+
+      <div class="topbar-center" aria-label="Current section">
+        <span class="crumb-muted">COLLECTOR</span>
+        <span class="crumb-slash">/</span>
+        <span>HANGAR</span>
+      </div>
+
+      <a class="back-link" href="index.html">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 4.5 6.3 10l5.5 5.5M6.7 10h8" /></svg>
+        <span>Back to radar</span>
+      </a>
+    </header>
+
+    <main class="hangar-shell">
+      <section class="intro-section" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL FLEET</div>
+          <h1 id="page-title">The hangar<span class="title-period">.</span></h1>
+          <p class="intro-description">A growing archive of the aircraft you’ve spotted. Every registration has a story.</p>
+          <p id="stats" class="collection-summary" aria-live="polite">Your collection is loading…</p>
+        </div>
+
+        <div class="radar-art" aria-hidden="true">
+          <div class="radar-coordinate coordinate-top">FLIGHT LOG <span>·</span> 001</div>
+          <div class="radar-circle radar-circle-outer"></div>
+          <div class="radar-circle radar-circle-middle"></div>
+          <div class="radar-circle radar-circle-inner"></div>
+          <div class="radar-crosshair crosshair-horizontal"></div>
+          <div class="radar-crosshair crosshair-vertical"></div>
+          <div class="radar-sweep"></div>
+          <div class="radar-blip blip-one"></div>
+          <div class="radar-blip blip-two"></div>
+          <div class="radar-blip blip-three"></div>
+          <svg class="radar-plane" viewBox="0 0 48 48" fill="none">
+            <path d="m24 4 4.1 14.2 14 7.8-1.7 4.1-14.8-4.6v9.2l4.4 3.2v2.8L24 38.5l-6 2.2v-2.8l4.4-3.2v-9.2L7.6 30.1l-1.7-4.1 14-7.8L24 4Z" fill="currentColor" />
+          </svg>
+          <div class="radar-coordinate coordinate-bottom">51° 30′ 26.4″ N <span>·</span> 000° 07′ 39.0″ W</div>
+          <div class="radar-status"><span></span> COLLECTION ACTIVE</div>
+        </div>
+      </section>
+
+      <section id="stage" class="selected-stage" aria-label="Selected aircraft" aria-live="polite"></section>
+
+      <section class="collection-section" aria-labelledby="collection-title">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow section-eyebrow">COLLECTION OVERVIEW</div>
+            <h2 id="collection-title">Aircraft archive</h2>
+          </div>
+          <span class="section-side-note"><span class="section-side-dot"></span> YOUR SPOTTED AIRCRAFT</span>
+        </div>
+
+        <nav id="settings" class="filterbar" aria-label="Collection filters and display settings">
+          <label class="search-control">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.6"></circle><path d="m13 13 4 4"></path></svg>
+            <input id="search" type="search" placeholder="Search aircraft, airline, registration…" aria-label="Search aircraft, airline or registration" />
+          </label>
+
+          <label class="select-control">
+            <span>GROUP BY</span>
+            <select id="group">
+              <option value="model">Aircraft</option>
+              <option value="airline">Company</option>
+              <option value="rank">Rarity</option>
+            </select>
+          </label>
+
+          <label class="select-control">
+            <span>RARITY</span>
+            <select id="rarity"><option value="all">All rarities</option></select>
+          </label>
+
+          <label class="select-control">
+            <span>LAYOUT</span>
+            <select id="layout">
+              <option value="grid">Grid</option>
+              <option value="row">Carousel</option>
+            </select>
+          </label>
+
+          <label class="select-control units-control">
+            <span>UNITS</span>
+            <select id="units">
+              <option value="metric">Metric</option>
+              <option value="avia">Aviation</option>
+            </select>
+          </label>
+
+          <label class="size-control">
+            <span>CARD SIZE</span>
+            <input id="size" type="range" min="180" max="340" value="240" />
+          </label>
+
+          <label class="motion-control">
+            <input id="motion" type="checkbox" checked />
+            <span class="switch" aria-hidden="true"><i></i></span>
+            <span>3D motion</span>
+          </label>
+        </nav>
+
+        <main id="list" class="collection-list" aria-live="polite"></main>
+      </section>
+
+      <details class="backup-panel">
+        <summary>
+          <span class="backup-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M4 14.5v4A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-4" /></svg>
+          </span>
+          <span class="backup-copy"><strong>Backup &amp; restore</strong><small>Sync your collection or move it to another device.</small></span>
+          <span class="backup-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="backup-content">
+          <p id="save" role="status">Checking your save status…</p>
+          <div class="restore-row">
+            <label class="sr-only" for="code">Collector code</label>
+            <input id="code" placeholder="Paste your collector code" aria-label="Collector code" autocomplete="off" />
+            <button id="restore" type="button">Restore collection <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="backup-hint">Your collector code links your saved aircraft across devices. Keep it somewhere safe.</p>
+        </div>
+      </details>
+
+      <footer class="hangar-footer">
+        <span>FLGTRKR<span class="footer-dot">.</span> / COLLECTOR’S DIVISION</span>
+        <span>BUILT FOR THE LOVE OF FLIGHT</span>
+      </footer>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/specs.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/collection.js"></script>
+  </body>
+</html>

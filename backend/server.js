@@ -1,4 +1,5 @@
 import express from 'express';
+import { MongoClient } from 'mongodb';
 const app = express();
 const cache = new Map();
 let queue = Promise.resolve(); // adsb.fi allows 1 request per second
@@ -10,7 +11,12 @@ app.use((req, res, next) => {
   const origin = req.get('Origin');
   const local = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin || '');
   res.vary('Origin');
-  if (origin && (local || trustedOrigins.has(origin))) res.set('Access-Control-Allow-Origin', origin);
+  if (origin && (local || trustedOrigins.has(origin))) res.set({
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, PUT',
+    'Access-Control-Allow-Headers': 'Content-Type',
+  });
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
 
@@ -49,4 +55,23 @@ app.get('/api/info/:hex/:callsign', (req, res) => {
   send(res, Promise.all([get(`aircraft/${hex}`), get(`callsign/${callsign}`)]).then(([a, c]) =>
     ({ aircraft: a.response?.aircraft, route: c.response?.flightroute })));
 });
+// Card collections (set MONGODB_URI on Render)
+const db = process.env.MONGODB_URI ? new MongoClient(process.env.MONGODB_URI) : null;
+app.put('/api/collection/:code', express.json({ limit: '1mb' }), async (req, res) => {
+  const { code } = req.params, incoming = req.body?.cards;
+  if (!/^[0-9a-f-]{36}$/i.test(code) || typeof incoming !== 'object' || !incoming) return res.status(400).json({});
+  if (!db) return res.status(503).json({ error: 'No database configured' });
+  try {
+    const table = db.db('flgtrkr').collection('collections');
+    const cards = (await table.findOne({ _id: code }))?.cards || {};
+    for (const [hex, c] of Object.entries(incoming))
+      if (/^[0-9a-f]{6}$/i.test(hex) && c && (!cards[hex] || c.count > cards[hex].count)) cards[hex] = c;
+    await table.updateOne({ _id: code }, { $set: { cards } }, { upsert: true });
+    res.json({ cards });
+  } catch (e) {
+    console.error(e.message);
+    res.status(502).json({ error: 'Database unavailable' });
+  }
+});
+
 app.listen(process.env.PORT || 3000, () => console.log('flgtrkr. running'));

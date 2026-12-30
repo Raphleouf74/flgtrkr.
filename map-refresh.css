@@ -1,0 +1,300 @@
+/* Additive map-page refresh. Keeps Leaflet and the existing map scripts intact. */
+body.map-page {
+  --map-ink: #edf3f7;
+  --map-muted: #91a2b3;
+  --map-line: #ffffff19;
+  --map-lime: #d5f36d;
+  margin: 0;
+  overflow: hidden;
+  background: #080d16;
+  color: var(--map-ink);
+  font-family: "DM Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body.map-page #map {
+  position: fixed;
+  inset: 0;
+  background: #0a1420;
+}
+body.map-page > header {
+  position: fixed !important;
+  z-index: 1200;
+  top: 16px;
+  right: clamp(14px, 2.4vw, 34px);
+  left: clamp(14px, 2.4vw, 34px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-height: 68px;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 17px;
+  border: 1px solid #ffffff1b;
+  border-radius: 17px;
+  background: #09121ddd;
+  box-shadow: 0 15px 48px #0005, inset 0 1px #ffffff08;
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+body.map-page .bar { min-width: 0; }
+body.map-page .brand { display: flex; align-items: center; }
+body.map-page .brand h1 {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  color: #f3f6f9;
+  font: 700 22px/1 "Space Grotesk", sans-serif;
+  letter-spacing: -.075em;
+}
+body.map-page .brand h1 i { font-style: normal; }
+body.map-page .brand h1 b { color: var(--map-lime) !important; font-weight: 700; }
+body.map-page #status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+  background: #ffffff08;
+  color: #b6c4d1;
+  font: 10px/1 "IBM Plex Mono", monospace;
+  letter-spacing: .035em;
+  white-space: nowrap;
+}
+body.map-page #status::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--map-lime);
+  box-shadow: 0 0 10px #d5f36d95;
+  content: "";
+  animation: status-pulse 2.4s ease-in-out infinite;
+}
+@keyframes status-pulse { 50% { opacity: .48; box-shadow: 0 0 3px #d5f36d55; } }
+body.map-page > header nav.bar {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 15px;
+}
+body.map-page > header nav.bar > a {
+  color: #afbdc9;
+  font-size: 11px;
+  font-weight: 600;
+  transition: color 160ms ease;
+}
+body.map-page > header nav.bar > a:hover { color: var(--map-lime); }
+body.map-page #mode {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #ffffff1a;
+  border-radius: 10px;
+  background: #050b12a8;
+}
+body.map-page #mode button {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #8fa0b1;
+  font: 600 10px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+body.map-page #mode button:hover { color: #f0f5f8; }
+body.map-page #mode button.active,
+body.map-page #mode button[aria-pressed="true"],
+body.map-page #mode button[aria-checked="true"] {
+  background: #d5f36d;
+  color: #111a1b;
+  box-shadow: 0 2px 9px #d5f36d24;
+}
+
+/* The existing panel.js markup is intentionally kept; only its presentation changes. */
+body.map-page #panel {
+  position: fixed !important;
+  z-index: 1100;
+  top: 100px;
+  right: clamp(14px, 2.4vw, 34px);
+  bottom: 17px;
+  width: min(390px, calc(100vw - 28px));
+  max-height: calc(100vh - 117px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 21px;
+  border: 1px solid #ffffff1d;
+  border-radius: 20px;
+  background: #0b1522ed;
+  color: #edf3f7;
+  box-shadow: 0 20px 70px #0007;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(17px) scale(.99);
+  transition: opacity 230ms ease, transform 260ms cubic-bezier(.2, .8, .2, 1), visibility 230ms ease;
+  visibility: hidden;
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  scrollbar-width: thin;
+  scrollbar-color: #3a4b5e transparent;
+}
+body.map-page #panel.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+  visibility: visible;
+}
+body.map-page #panel > div { min-height: 100%; animation: panel-arrive 300ms ease both; }
+@keyframes panel-arrive { from { opacity: .45; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+body.map-page #panel > div > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+body.map-page #panel h2 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #f3f7fa;
+  font: 600 25px/1.1 "Space Grotesk", sans-serif;
+  letter-spacing: -.05em;
+}
+body.map-page #panel .close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  background: #ffffff08;
+  color: #c4cfda;
+  cursor: pointer;
+  transition: transform 170ms ease, background 170ms ease;
+}
+body.map-page #panel .close:hover { transform: rotate(90deg); background: #ffffff16; }
+body.map-page #panel .aircraft-photo {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 17px;
+  border: 1px solid #ffffff18;
+  border-radius: 14px;
+  background: #132233;
+}
+body.map-page #panel .aircraft-photo > img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
+body.map-page #panel .aircraft-overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 45px 13px 12px;
+  background: linear-gradient(transparent, #07111de8);
+}
+body.map-page #panel .route {
+  margin: 0 0 17px;
+  padding: 15px;
+  border: 1px solid #ffffff16;
+  border-radius: 13px;
+  background: #ffffff07;
+}
+body.map-page #panel .ends { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+body.map-page #panel .ends > div { min-width: 0; }
+body.map-page #panel .ends > div:last-child { text-align: right; }
+body.map-page #panel .ends b { color: #eff5f7; font: 600 21px/1.1 "Space Grotesk", sans-serif; letter-spacing: -.04em; }
+body.map-page #panel .ends .mun { margin: 4px 0 0; overflow: hidden; color: #899bad; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+body.map-page #panel .route-progress { margin-top: 16px; }
+body.map-page #panel .track { position: relative; height: 3px; border-radius: 99px; background: #ffffff1c; }
+body.map-page #panel .track > i { display: block; height: 100%; border-radius: inherit; background: var(--map-lime); }
+body.map-page #panel .track > span { position: absolute; top: 50%; display: block; width: 20px; height: 20px; color: var(--map-lime); transform: translate(-50%, -50%); }
+body.map-page #panel .track > span svg { width: 100%; height: 100%; fill: currentColor; filter: drop-shadow(0 2px 5px #000); }
+body.map-page #panel .route-progress small { display: block; margin-top: 12px; color: #788b9f; font-size: 9px; line-height: 1.5; }
+body.map-page #panel dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin: 17px 0;
+  border: 1px solid #ffffff12;
+  border-radius: 13px;
+  background: #ffffff12;
+}
+body.map-page #panel dl > div,
+body.map-page #panel dl > dt,
+body.map-page #panel dl > dd {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 11px;
+  background: #0e1a29;
+}
+body.map-page #panel dl > div { display: flex; flex-direction: column; gap: 4px; }
+body.map-page #panel dl dt,
+body.map-page #panel dl > div > span:first-child {
+  color: #7f92a6;
+  font: 8px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+body.map-page #panel dl dd,
+body.map-page #panel dl > div > b {
+  overflow-wrap: anywhere;
+  color: #e2eaf0;
+  font: 600 12px/1.4 "DM Sans", sans-serif;
+}
+body.map-page #panel .learn {
+  margin: 14px 0 0;
+  padding: 13px 14px;
+  border-left: 2px solid #d5f36d88;
+  border-radius: 0 9px 9px 0;
+  background: #d5f36d0a;
+  color: #aebdca;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+@media (max-width: 680px) {
+  body.map-page > header {
+    top: 9px;
+    right: 9px;
+    left: 9px;
+    min-height: 59px;
+    grid-template-columns: 1fr auto;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 14px;
+  }
+  body.map-page .brand h1 { font-size: 19px; }
+  body.map-page #status {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 10px;
+    min-height: 27px;
+    padding-inline: 9px;
+    font-size: 9px;
+    background: #09121de8;
+  }
+  body.map-page > header nav.bar { gap: 10px; }
+  body.map-page > header nav.bar > a { font-size: 10px; }
+  body.map-page #mode button { min-height: 28px; padding-inline: 8px; font-size: 9px; }
+  body.map-page #panel {
+    top: auto;
+    right: 9px;
+    bottom: 9px;
+    left: 9px;
+    width: auto;
+    max-height: min(66vh, 590px);
+    padding: 16px;
+    border-radius: 17px;
+    transform: translateY(15px) scale(.99);
+  }
+  body.map-page #panel.open { transform: translateY(0) scale(1); }
+  body.map-page #panel h2 { font-size: 22px; }
+  body.map-page #panel .aircraft-photo > img { max-height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.map-page #status::before { animation: none !important; }
+  body.map-page #panel, body.map-page #panel > div { transition: none !important; animation: none !important; }
+}
